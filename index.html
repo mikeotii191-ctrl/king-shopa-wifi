@@ -68,7 +68,7 @@ msg.style.color='#16a34a';msg.textContent='Sending M-Pesa prompt to '+phone+' fo
 try{
 const res=await fetch('/api/mpesa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,package:selected.name,amount:selected.price})});
 const data=await res.json();
-if(data.success){msg.textContent='✅ Payment request sent! Enter PIN on your phone.';}
+if(data.success){const voucher='KING-'+Math.floor(1000+Math.random()*9000);msg.style.color='green';msg.innerHTML='✅ Payment request sent! Enter PIN on your phone.<br><br><b style="font-size:18px;">Your Voucher: '+voucher+'</b><br>Use this code to connect after you pay.';document.getElementById('voucher').value=voucher;}
 else{msg.style.color='red';msg.textContent='❌ '+(data.message||'Payment failed. Try again.');}
 }catch(e){msg.style.color='red';msg.textContent='Backend not connected yet. Please try again.';}
 }
