@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KING SHOPA WiFi</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+body{background:#f2f2f2;padding:15px}
+.card{background:white;max-width:480px;margin:0 auto;border-radius:20px;overflow:hidden;box-shadow:0 4px 20px rgba(0,0,0,.1)}
+.header{background:#16a34a;color:white;text-align:center;padding:25px 15px}
+.header h1{font-size:28px}
+.header p{opacity:.9;margin-top:5px}
+.section{padding:20px}
+.section h2{font-size:18px;margin-bottom:12px}
+.pkg{border:2px solid #e5e5e5;border-radius:14px;padding:14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.pkg.active{border-color:#16a34a;background:#f0fdf4}
+.pkg b{font-size:17px}
+.pkg span{color:#666;font-size:13px}
+.price{font-size:20px;font-weight:bold;color:#16a34a}
+input{width:100%;padding:13px;border:2px solid #ddd;border-radius:10px;font-size:16px;margin:10px 0}
+.btn{background:#16a34a;color:white;border:none;width:100%;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
+#msg{margin-top:12px;text-align:center;font-weight:bold;min-height:22px}
+.voucher{margin-top:15px;background:#f8f8f8;padding:12px;border-radius:10px;text-align:center}
+.footer{text-align:center;color:#888;font-size:12px;padding:0 0 15px}
+</style>
+</head>
+<body>
+<div class="card">
+<div class="header"><h1>👑 KING SHOPA WiFi</h1><p>Karibu to KING SHOPA WiFi<br>Fast • Affordable • Reliable</p></div>
+<div class="section">
+<h2>Choose Your Package</h2>
+<div id="pkgs"></div>
+<h2 style="margin-top:20px">Pay with M-Pesa</h2>
+<input id="phone" placeholder="Enter M-Pesa Number e.g. 0712345678" />
+<button class="btn" id="payBtn" onclick="pay()">Pay with M-Pesa</button>
+<div id="msg"></div>
+<div class="voucher">
+<p><b>Have a Voucher?</b></p>
+<input id="voucher" placeholder="Enter Voucher Code" />
+<button class="btn" style="background:#111" onclick="useVoucher()">Connect with Voucher</button>
+</div>
+</div>
+<div class="footer">KING SHOPA WiFi • Kalimoni • Till: 1581283 • Support: Ask at the Shop</div>
+</div>
+<script>
+const packages=[
+{name:"2 Hours",price:8,desc:"Browsing & WhatsApp"},
+{name:"4 Hours",price:15,desc:"Browsing & Video"},
+{name:"8 Hours",price:18,desc:"Streaming"},
+{name:"12 Hours",price:25,desc:"Half Day Access"},
+{name:"24 Hours - Daily",price:35,desc:"All Day Access"},
+];
+let selected=packages[0];
+const div=document.getElementById('pkgs');
+packages.forEach((p,i)=>{
+const el=document.createElement('div');
+el.className='pkg'+(i===0?' active':'');
+el.innerHTML=`<div><b>${p.name}</b><br><span>${p.desc}</span></div><div class="price">KSh ${p.price}</div>`;
+el.onclick=()=>{selected=p;document.querySelectorAll('.pkg').forEach(x=>x.classList.remove('active'));el.classList.add('active');};
+div.appendChild(el);
+});
+async function pay(){
+const phone=document.getElementById('phone').value.trim();
+const msg=document.getElementById('msg');
+if(phone.length<10){msg.style.color='red';msg.textContent='Please enter a valid M-Pesa number';return;}
+msg.style.color='#16a34a';msg.textContent='Sending M-Pesa prompt to '+phone+' for KSh '+selected.price+'... Please check your phone and enter PIN.';
+try{
+const res=await fetch('/api/mpesa',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,package:selected.name,amount:selected.price})});
+const data=await res.json();
+if(data.success){msg.textContent='✅ Payment request sent! Enter PIN on your phone.';}
+else{msg.style.color='red';msg.textContent='❌ '+(data.message||'Payment failed. Try again.');}
+}catch(e){msg.style.color='red';msg.textContent='Backend not connected yet. Please try again.';}
+}
+function useVoucher(){
+const v=document.getElementById('voucher').value.trim();
+const msg=document.getElementById('msg');
+if(!v){msg.style.color='red';msg.textContent='Enter voucher code first';return;}
+msg.style.color='#16a34a';msg.textContent='Checking voucher '+v+'... Connected! Karibu to KING SHOPA!';
+}
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+
