@@ -1,4 +1,4 @@
-export default async function handler(req, res) {
+export default module.exports = async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -13,7 +13,7 @@ export default async function handler(req, res) {
     const consumerKey = process.env.DARAJA_CONSUMER_KEY;
     const consumerSecret = process.env.DARAJA_CONSUMER_SECRET;
     const passkey = process.env.DARAJA_PASSKEY;
-    const shortcode = process.env.DARAJA_SHORTCODE || '174379';
+    const shortcode = process.env.DARAJA_SHORTCODE || '1581283';
 
     const auth = Buffer.from(`${consumerKey}:${consumerSecret}`).toString('base64');
     const tokenRes = await fetch('https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials', {
