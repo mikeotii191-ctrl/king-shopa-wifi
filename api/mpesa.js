@@ -47,7 +47,7 @@ module.exports = async (req, res) => {
 
     const data = await stkRes.json();
     if (data.ResponseCode === "0" || data.ResponseCode === 0) {
-      return res.status(200).json({ success: true, message: 'STK sent', data: data });
+      return res.status(200).json({ success: true, message: 'STK sent', checkoutRequestID: data.CheckoutRequestID, data: data });
     } else {
       return res.status(200).json({ success: false, message: data.ResponseDescription || data.errorMessage || 'Payment failed', data: data });
     }
