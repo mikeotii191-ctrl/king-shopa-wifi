@@ -1,0 +1,54 @@
+module.exports = async (req, res) => {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  if (req.method === 'OPTIONS') return res.status(200).end();
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method not allowed' });
+
+  try {
+    const { phone, amount } = req.body;
+    const shortcode = "1581283";
+    const storeNumber = "1108287";
+    const passkey = "6bbdb4b08d48faac4aab2487be1aed46aa349c4f4825ee10b2e9bb428dc95210";
+    const consumerKey = "aVDgUqH0yBneOgUNJ12MOvPRETcUmgExHRvuzFUfaCWd1aLx
+";
+    const consumerSecret = "l1BxFkKZctrIFIM6kQGJAKs1EkVslXz6NRLlMu3IQcPDWpjpwkSaUtXAWjDFjk3i";
+
+    let cleanPhone = phone.replace(/\D/g, '');
+    if (cleanPhone.startsWith('0')) cleanPhone = '254' + cleanPhone.slice(1);
+    if (cleanPhone.startsWith('+')) cleanPhone = cleanPhone.slice(1);
+
+    const auth = Buffer.from(consumerKey + ':' + consumerSecret).toString('base64');
+    const tokenRes = await fetch('https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials', { headers: { Authorization: 'Basic ' + auth } });
+    const tokenData = await tokenRes.json();
+    const token = tokenData.access_token;
+
+    const now = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    const timestamp = now.getFullYear() + pad(now.getMonth()+1) + pad(now.getDate()) + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
+    const password = Buffer.from(shortcode + passkey + timestamp).toString('base64');
+
+    const stkRes = await fetch('https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest', {
+      method: 'POST',
+      headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        BusinessShortCode: shortcode,
+        Password: password,
+        Timestamp: timestamp,
+        TransactionType: "CustomerBuyGoodsOnline",
+        Amount: amount,
+        PartyA: cleanPhone,
+        PartyB: shortcode,
+        PhoneNumber: cleanPhone,
+        CallBackURL: "https://king-shopa-wifi.vercel.app/api/callback",
+        AccountReference: "KING SHOPA WIFI",
+        TransactionDesc: "Wifi Bundle",
+        StoreNumber: storeNumber
+      })
+    });
+    const data = await stkRes.json();
+    return res.status(200).json(data);
+  } catch (e) {
+    return res.status(500).json({ error: e.message });
+  }
+};
