@@ -13,10 +13,10 @@ module.exports = async (req, res) => {
     const consumerKey = "aVDgUqH0yBneOgUNJ12MOvPRETcUmgExHRvuzFUfaCWd1aLx";
     const consumerSecret = "l1BxFkKZctrIFIM6kQGJAKs1EkVslXz6NRLlMu3IQcPDWpjpwkSaUtXAWjDFjk3i";
     const passkey = "6bbdb4b08d48faac4aab2487be1aed46aa349c4f4825ee10b2e9bb428dc95210";
-    const shortcode = "174379";
+    const shortcode = "1581283";
 
     const auth = Buffer.from(consumerKey + ':' + consumerSecret).toString('base64');
-    const tokenRes = await fetch('https://sandbox.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials', {
+    const tokenRes = await fetch('https://api.safaricom.co.ke/oauth/v1/generate?grant_type=client_credentials', {
       headers: { Authorization: 'Basic ' + auth }
     });
     const tokenData = await tokenRes.json();
@@ -27,14 +27,14 @@ module.exports = async (req, res) => {
     const timestamp = now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + pad(now.getHours()) + pad(now.getMinutes()) + pad(now.getSeconds());
     const password = Buffer.from(shortcode + passkey + timestamp).toString('base64');
 
-    const stkRes = await fetch('https://sandbox.safaricom.co.ke/mpesa/stkpush/v1/processrequest', {
+    const stkRes = await fetch('https://api.safaricom.co.ke/mpesa/stkpush/v1/processrequest', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + tokenData.access_token, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         BusinessShortCode: shortcode,
         Password: password,
         Timestamp: timestamp,
-        TransactionType: 'CustomerPayBillOnline',
+        TransactionType: 'CustomerBuyGoodsOnline',
         Amount: Number(amount),
         PartyA: cleanPhone,
         PartyB: shortcode,
